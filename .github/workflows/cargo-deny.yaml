@@ -20,6 +20,10 @@ on:
         required: false
         default: false
     secrets:
+      GIT_TOKEN:
+        description: |
+          Token for private git dependencies on github.com.
+        required: false
       DISCORD_N0_GITHUB_CHANNEL_WEBHOOK_URL:
         description: |
           Discord webhook to report failures to, if present.
@@ -68,6 +72,12 @@ jobs:
           fi
       - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
         if: ${{ steps.filter.outputs.run == 'true' }}
+        # Fetch github.com git dependencies with GIT_TOKEN, if given.
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+          GIT_CONFIG_COUNT: ${{ secrets.GIT_TOKEN != '' && '1' || '0' }}
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.GIT_TOKEN }}@github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/
         with:
           arguments: "--workspace --all-features"
           command: check
